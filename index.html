@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Для Маши 🌹</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: #0d0a0b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+    position: relative;
+    overflow: hidden;
+    font-family: Georgia, 'Times New Roman', serif;
+    touch-action: none;
+  }
+
+  .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .star {
+    position: absolute; border-radius: 50%;
+    background: #f0d6db;
+    animation: twinkle ease-in-out infinite;
+  }
+  @keyframes twinkle { 0%,100%{opacity:.1} 50%{opacity:.7} }
+
+  .card {
+    background: #1a1015;
+    border: 1px solid #5a2d3a;
+    border-radius: 20px;
+    padding: 48px 32px 44px;
+    max-width: 380px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .rose {
+    font-size: 56px;
+    display: block;
+    margin-bottom: 24px;
+    animation: sway 4s ease-in-out infinite;
+  }
+  @keyframes sway { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(4deg)} }
+
+  .question {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 24px;
+    color: #f0d6db;
+    line-height: 1.4;
+    margin-bottom: 10px;
+  }
+
+  .sub {
+    font-style: italic;
+    font-size: 15px;
+    color: #7a4a54;
+    margin-bottom: 36px;
+    letter-spacing: .04em;
+    min-height: 22px;
+    font-family: Georgia, serif;
+  }
+
+  .btn-yes {
+    display: inline-block;
+    padding: 16px 44px;
+    border-radius: 40px;
+    font-family: Georgia, serif;
+    font-size: 18px;
+    font-style: italic;
+    cursor: pointer;
+    border: none;
+    background: #c4687a;
+    color: #fff0f2;
+    letter-spacing: .04em;
+    margin-bottom: 16px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-no {
+    padding: 14px 36px;
+    border-radius: 40px;
+    font-family: Georgia, serif;
+    font-size: 17px;
+    font-style: italic;
+    cursor: pointer;
+    border: 1px solid #5a2d3a;
+    background: transparent;
+    color: #7a4a54;
+    letter-spacing: .04em;
+    position: fixed;
+    z-index: 999;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: left .1s ease, top .1s ease;
+  }
+
+  .miss-count {
+    font-style: italic;
+    font-size: 13px;
+    color: #5a2d3a;
+    margin-top: 20px;
+    min-height: 20px;
+    letter-spacing: .06em;
+    font-family: Georgia, serif;
+  }
+
+  .win { display: none; animation: fadeUp .6s ease; }
+  .win.show { display: block; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+  .win-emoji {
+    font-size: 60px;
+    display: block;
+    margin-bottom: 20px;
+    animation: bounce 1s ease infinite;
+  }
+  @keyframes bounce { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
+
+  .win-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: 28px;
+    color: #f0d6db;
+    margin-bottom: 14px;
+  }
+
+  .win-text {
+    font-style: italic;
+    font-size: 18px;
+    color: #d4a0ac;
+    line-height: 1.75;
+    font-family: Georgia, serif;
+  }
+
+  .petals { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+  .petal { position: absolute; animation: fall linear infinite; opacity: 0; }
+  @keyframes fall {
+    0%  { transform: translateY(-40px) rotate(0deg); opacity:0; }
+    10% { opacity:.7; }
+    90% { opacity:.4; }
+    100%{ transform: translateY(110vh) rotate(400deg); opacity:0; }
+  }
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="petals" id="petals"></div>
+
+<div class="card">
+  <span class="rose">🌹</span>
+
+  <div id="ask-screen">
+    <p class="question">Машулька, ты моя самая любимая?</p>
+    <p class="sub" id="sub">подумай хорошо...</p>
+
+    <button class="btn-yes" onclick="win()">Да, конечно!</button><br>
+    <button class="btn-no" id="noBtn">Нет</button>
+
+    <p class="miss-count" id="miss"></p>
+  </div>
+
+  <div class="win" id="win-screen">
+    <span class="win-emoji">💖</span>
+    <p class="win-title">Я так и знал!</p>
+    <p class="win-text">Ты моя любимая, Чупочка.<br>Всегда и везде — только ты. ✦</p>
+  </div>
+</div>
+
+<script>
+  // Stars
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 35; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = Math.random() * 2 + 1;
+    s.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-duration:${2+Math.random()*3}s;animation-delay:${Math.random()*3}s;`;
+    starsEl.appendChild(s);
+  }
+
+  const noBtn = document.getElementById('noBtn');
+  let misses = 0;
+  const taunts = [
+    'не так быстро... 😏',
+    'попробуй ещё раз~',
+    'кнопка не хочет с тобой дружить',
+    'может, лучше нажать «да»? 💕',
+    'она убегает... странно, правда?',
+    'упс, снова мимо ✦',
+    'кнопка «нет» не существует 🌹',
+    'ну и зачем стараться? нажми «да» 😘',
+  ];
+
+  function getRandomPos() {
+    const btnW = noBtn.offsetWidth || 110;
+    const btnH = noBtn.offsetHeight || 48;
+    const margin = 20;
+    const x = margin + Math.random() * (window.innerWidth  - btnW - margin * 2);
+    const y = margin + Math.random() * (window.innerHeight - btnH - margin * 2);
+    return { x, y };
+  }
+
+  // Place button at its natural position initially
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      const rect = noBtn.getBoundingClientRect();
+      noBtn.style.left = rect.left + 'px';
+      noBtn.style.top  = rect.top  + 'px';
+    }, 50);
+  });
+
+  function runAway() {
+    misses++;
+    const { x, y } = getRandomPos();
+    noBtn.style.left = x + 'px';
+    noBtn.style.top  = y + 'px';
+    document.getElementById('miss').textContent = taunts[Math.min(misses - 1, taunts.length - 1)];
+    const sub = document.getElementById('sub');
+    if (misses >= 3) sub.textContent = 'ответ очевиден, нет? 😉';
+    if (misses >= 5) sub.textContent = 'ну давай, нажми «да» уже 💕';
+    if (misses >= 7) sub.textContent = 'кнопка «нет» сломана 🌹';
+  }
+
+  noBtn.addEventListener('mouseenter', runAway);
+  noBtn.addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    runAway();
+  }, { passive: false });
+  noBtn.addEventListener('click', function(e) {
+    e.preventDefault();
+    runAway();
+  });
+
+  function win() {
+    document.getElementById('ask-screen').style.display = 'none';
+    document.getElementById('win-screen').classList.add('show');
+    noBtn.style.display = 'none';
+    spawnPetals();
+  }
+
+  function spawnPetals() {
+    const el = document.getElementById('petals');
+    const chars = ['♡','✿','❀','✦','🌸'];
+    for (let i = 0; i < 30; i++) {
+      const p = document.createElement('div');
+      p.className = 'petal';
+      p.textContent = chars[Math.floor(Math.random()*chars.length)];
+      const sz = 14 + Math.random() * 18;
+      p.style.cssText = `font-size:${sz}px;color:hsl(${330+Math.random()*30}deg,55%,${55+Math.random()*20}%);left:${Math.random()*100}%;top:-30px;animation-duration:${5+Math.random()*6}s;animation-delay:${Math.random()*3}s;`;
+      el.appendChild(p);
+    }
+  }
+</script>
+</body>
+</html>
